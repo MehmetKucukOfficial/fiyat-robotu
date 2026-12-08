@@ -6,8 +6,6 @@ Hesaplanan fiyatlar, istek limitlerine uyan ve hata olunca yeniden deneyen adapt
 
 ![Fiyat Robotu ana ekran](docs/ana-ekran.png)
 
-> Bu proje bir iş başvurusu için hazırlandı. Başvuru ön yazısı için: [ON-YAZI.md](ON-YAZI.md)
-
 ## Ekran görüntüleri
 
 | Ürün detayı: rakipler ve fiyat geçmişi | Kural ekranı |
