@@ -1,0 +1,66 @@
+{
+  "name": "fiyat-robotu",
+  "productName": "Fiyat Robotu",
+  "version": "0.1.0",
+  "description": "Trendyol ve Hepsiburada için kural tabanlı otomatik fiyatlandırma masaüstü uygulaması (Electron + SQLite + worker threads)",
+  "main": "src/main/main.js",
+  "author": "Fiyat Robotu",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "electron .",
+    "postinstall": "node scripts/ensure-electron.js",
+    "test": "node --disable-warning=ExperimentalWarning --test",
+    "bench": "node --disable-warning=ExperimentalWarning scripts/benchmark.js",
+    "smoke": "node scripts/smoke.js",
+    "dist": "electron-builder",
+    "release": "electron-builder --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.example.fiyatrobotu",
+    "productName": "Fiyat Robotu",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "src/core/**",
+      "src/db/**"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.business"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Office"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "GITHUB_KULLANICI_ADINIZ",
+        "repo": "fiyat-robotu"
+      }
+    ]
+  }
+}

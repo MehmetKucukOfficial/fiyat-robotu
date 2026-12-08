@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <title>Fiyat Robotu</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">₺</span>
+      <div>
+        <h1>Fiyat Robotu</h1>
+        <small id="version">—</small>
+      </div>
+    </div>
+    <div class="modes">
+      <span class="mode" id="mode-trendyol">Trendyol: —</span>
+      <span class="mode" id="mode-hepsiburada">Hepsiburada: —</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-main">
+      <button id="btn-reprice" class="btn-primary">Ürünleri yeniden fiyatla</button>
+      <div class="timer-box">
+        <div class="timer" id="timer">00:00.000</div>
+        <div class="timer-label" id="timer-label">Hazır</div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress"><div class="bar" id="bar"></div></div>
+        <div class="progress-text" id="progress-text">&nbsp;</div>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <button id="btn-sync" class="btn">Pazaryerine gönder</button>
+      <button id="btn-simulate" class="btn">Rakipleri oynat</button>
+      <button id="btn-cancel" class="btn btn-danger" disabled>İptal</button>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><span>Toplam ürün</span><strong id="st-products">—</strong></div>
+    <div class="stat"><span>Son işte değişen</span><strong id="st-changed">—</strong></div>
+    <div class="stat"><span>Son iş süresi</span><strong id="st-duration">—</strong></div>
+    <div class="stat"><span>Hız</span><strong id="st-speed">—</strong></div>
+    <div class="stat"><span>Gönderim bekleyen</span><strong id="st-pending">—</strong></div>
+    <div class="stat"><span>Gönderilen / Hatalı</span><strong id="st-sent">—</strong></div>
+  </section>
+
+  <div class="layout">
+    <main class="panel">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="products">Ürünler</button>
+        <button class="tab" data-tab="rules">Kurallar</button>
+        <button class="tab" data-tab="integrations">Entegrasyon</button>
+        <button class="tab" data-tab="data">Veri</button>
+      </nav>
+
+      <section class="tab-body active" id="tab-products">
+        <div class="toolbar">
+          <input id="search" type="search" placeholder="Ürün adı, SKU veya barkod ara">
+          <select id="filter-mp">
+            <option value="">Tüm pazaryerleri</option>
+            <option value="trendyol">Trendyol</option>
+            <option value="hepsiburada">Hepsiburada</option>
+          </select>
+          <span class="muted" id="result-count"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th><th>Ürün</th><th>Pazaryeri</th><th class="num">Maliyet</th>
+                <th class="num">Fiyatımız</th><th class="num">En düşük rakip</th><th title="Fiyata göre tahmin">Buybox</th>
+                <th>Kural</th><th>Son karar</th>
+              </tr>
+            </thead>
+            <tbody id="product-rows"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button class="btn" id="prev">‹ Önceki</button>
+          <span id="page-info"></span>
+          <button class="btn" id="next">Sonraki ›</button>
+        </div>
+      </section>
+
+      <section class="tab-body" id="tab-rules">
+        <p class="muted">Her ürün bir kurala bağlıdır. Motor; rakip fiyatı, kâr tabanı (maliyet + komisyon + kargo + hedef marj),
+          minimum/maksimum fiyat ve Buybox korumasını birlikte değerlendirir.</p>
+        <div id="rules" class="rules"></div>
+      </section>
+
+      <section class="tab-body" id="tab-integrations">
+        <p class="muted">Anahtar girilmeyen pazaryeri <b>DEMO</b> modda çalışır: gerçek adaptör kodu, sahte bir sunucuya
+          (rastgele 429/503 hatalarıyla) istek atar. Anahtarlar işletim sisteminin anahtar zinciriyle şifrelenir.</p>
+        <div class="cards">
+          <form class="card" id="form-trendyol">
+            <h3>Trendyol</h3>
+            <label>Satıcı ID <input name="sellerId" autocomplete="off"></label>
+            <label>API Key <input name="apiKey" type="password" autocomplete="off"></label>
+            <label>API Secret <input name="apiSecret" type="password" autocomplete="off"></label>
+            <p class="hint">POST /integration/inventory/sellers/{sellerId}/products/price-and-inventory · 1000 kalem/istek · varsayılan 350 istek/dk</p>
+            <div class="row"><button class="btn-primary small" type="submit">Kaydet</button>
+              <button class="btn small" type="button" data-clear="trendyol">Demoya dön</button></div>
+          </form>
+          <form class="card" id="form-hepsiburada">
+            <h3>Hepsiburada</h3>
+            <label>Merchant ID <input name="merchantId" autocomplete="off"></label>
+            <label>Servis kullanıcı adı <input name="username" autocomplete="off"></label>
+            <label>Şifre <input name="password" type="password" autocomplete="off"></label>
+            <p class="hint">POST listing-external /listings/merchantid/{merchantId}/price-uploads · 1000 kalem/istek</p>
+            <div class="row"><button class="btn-primary small" type="submit">Kaydet</button>
+              <button class="btn small" type="button" data-clear="hepsiburada">Demoya dön</button></div>
+          </form>
+        </div>
+        <p class="hint" id="enc-info"></p>
+      </section>
+
+      <section class="tab-body" id="tab-data">
+        <div class="card narrow">
+          <h3>Demo kataloğu yeniden oluştur</h3>
+          <p class="muted">Mevcut ürünler, rakip fiyatları ve geçmiş silinir.</p>
+          <div class="row">
+            <input id="catalog-size" type="number" min="1000" max="1000000" step="1000" value="100000">
+            <button class="btn" id="btn-reset">Oluştur</button>
+          </div>
+        </div>
+        <div class="card narrow">
+          <h3>Başarısız gönderimler</h3>
+          <p class="muted">Kalıcı hata alan paketler "failed" durumunda bekler.</p>
+          <button class="btn" id="btn-requeue">Yeniden kuyruğa al</button>
+        </div>
+      </section>
+    </main>
+
+    <aside class="panel log-panel">
+      <div class="log-head"><h2>Canlı log</h2><button class="btn small" id="btn-clear-log">Temizle</button></div>
+      <ol id="log" class="log"></ol>
+    </aside>
+  </div>
+
+  <dialog id="detail">
+    <div class="detail-head"><h2 id="detail-title"></h2><button class="btn small" id="detail-close">Kapat</button></div>
+    <div id="detail-body"></div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
