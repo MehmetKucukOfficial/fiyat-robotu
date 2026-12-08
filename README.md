@@ -4,9 +4,19 @@ Trendyol ve Hepsiburada satıcıları için **kural tabanlı otomatik fiyatland�
 Electron + Node.js worker thread'leri + SQLite. 100.000 ürünü yaklaşık **1,5 saniyede** yeniden fiyatlar.
 Hesaplanan fiyatlar, istek limitlerine uyan ve hata olunca yeniden deneyen adaptörlerle pazaryerine 1000'lik paketler halinde gönderilir.
 
-![Fiyat Robotu ekran görüntüsü](docs/ekran-goruntusu.png)
+![Fiyat Robotu ana ekran](docs/ana-ekran.png)
 
 > Bu proje bir iş başvurusu için hazırlandı. Başvuru ön yazısı için: [ON-YAZI.md](ON-YAZI.md)
+
+## Ekran görüntüleri
+
+| Ürün detayı: rakipler ve fiyat geçmişi | Kural ekranı |
+|---|---|
+| ![Ürün detayı](docs/urun-detayi.png) | ![Kurallar](docs/kurallar.png) |
+| **Entegrasyon: DEMO / CANLI mod** | **Ana ekran: 100.000 ürün yeniden fiyatlandı** |
+| ![Entegrasyon](docs/entegrasyon.png) | ![Ana ekran](docs/ana-ekran.png) |
+
+Görseller `npm run screenshots` komutuyla uygulamayı otomatik açıp sürerek yeniden üretilebilir.
 
 ## Hızlı başlangıç
 
@@ -24,6 +34,7 @@ API anahtarı girilmeyen pazaryeri **DEMO** modda çalışır. Bu modda gerçek 
 | `npm test` | Birim ve entegrasyon testlerini çalıştırır (`node:test`, ek bağımlılık yok) |
 | `npm run bench` | 100.000 ürünle hız testi yapar (`npm run bench -- 500000` ile ürün sayısı değiştirilebilir) |
 | `npm run smoke` | Electron'u açar, arayüzdeki butonlara tıklayarak uçtan uca test eder |
+| `npm run screenshots` | README görsellerini `docs/` klasörüne yeniden çeker |
 | `npm run dist` | Kurulum dosyası üretir (`dist/`) |
 
 > **Windows notu:** Projeyi çok uzun bir yola (260 karakter sınırına yakın) koyarsanız Electron
@@ -137,14 +148,13 @@ SQLite ayarları: `WAL` (okuyucular yazarı beklemez), `synchronous=NORMAL`, `bu
 
 ## Sürüm yayınlama ve otomatik güncelleme
 
-1. `package.json` içindeki `build.publish.owner` alanına GitHub kullanıcı adınızı yazın.
-2. Etiket atıp gönderin:
+1. Etiket atıp gönderin:
    ```bash
    git tag v0.2.0
    git push origin v0.2.0
    ```
-3. [`release.yml`](.github/workflows/release.yml) önce testleri çalıştırır, sonra Windows (NSIS), macOS (DMG) ve Linux (AppImage) için derleyip GitHub Release'e yükler.
-4. Kurulu uygulama açılışta `electron-updater` ile yeni sürümü bulur, arka planda indirir ve kapanışta kurar. Bu süreç canlı logda görünür.
+2. [`release.yml`](.github/workflows/release.yml) önce testleri çalıştırır, sonra Windows (NSIS), macOS (DMG) ve Linux (AppImage) için derleyip GitHub Release'e yükler.
+3. Kurulu uygulama açılışta `electron-updater` ile yeni sürümü bulur, arka planda indirir ve kapanışta kurar. Bu süreç canlı logda görünür.
 
 Her push ve PR'da [`ci.yml`](.github/workflows/ci.yml) üç işletim sisteminde testleri, hız testini ve Electron duman testini çalıştırır (Linux'ta `xvfb` ile).
 

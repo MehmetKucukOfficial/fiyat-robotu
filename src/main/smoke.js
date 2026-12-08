@@ -47,12 +47,38 @@ function runSmoke(win, app) {
         const img = await win.webContents.capturePage();
         require('node:fs').writeFileSync(process.env.FR_SMOKE_SCREENSHOT, img.toPNG());
       }
+      if (process.env.FR_SCREENSHOT_DIR) await captureGallery(win, process.env.FR_SCREENSHOT_DIR);
       app.exit(0);
     } catch (err) {
       process.stdout.write(`SMOKE_FAIL ${err.stack || err}\n`);
       app.exit(1);
     }
   });
+}
+
+/** README için ekranların görüntülerini sırayla çeker. */
+async function captureGallery(win, dir) {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  fs.mkdirSync(dir, { recursive: true });
+  const js = (code) => win.webContents.executeJavaScript(code, true);
+  const settle = () => new Promise((r) => setTimeout(r, 400));
+  const shot = async (name) => {
+    await settle();
+    const img = await win.webContents.capturePage();
+    fs.writeFileSync(path.join(dir, name), img.toPNG());
+    process.stdout.write(`Ekran görüntüsü: ${name}\n`);
+  };
+
+  await shot('ana-ekran.png');
+  await js(`document.querySelector('#product-rows tr').click()`);
+  await js(`new Promise((r) => { const t = setInterval(() => { if (document.querySelector('#detail').open) { clearInterval(t); r(); } }, 50); })`);
+  await shot('urun-detayi.png');
+  await js(`document.querySelector('#detail').close()`);
+  await js(`document.querySelector('[data-tab="rules"]').click()`);
+  await shot('kurallar.png');
+  await js(`document.querySelector('[data-tab="integrations"]').click()`);
+  await shot('entegrasyon.png');
 }
 
 module.exports = { runSmoke };

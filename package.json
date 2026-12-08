@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Trendyol ve Hepsiburada için kural tabanlı otomatik fiyatlandırma masaüstü uygulaması (Electron + SQLite + worker threads)",
   "main": "src/main/main.js",
-  "author": "Fiyat Robotu",
+  "author": "Mehmet Küçük",
   "license": "MIT",
   "private": true,
   "engines": {
@@ -17,7 +17,8 @@
     "bench": "node --disable-warning=ExperimentalWarning scripts/benchmark.js",
     "smoke": "node scripts/smoke.js",
     "dist": "electron-builder",
-    "release": "electron-builder --publish always"
+    "release": "electron-builder --publish always",
+    "screenshots": "node scripts/smoke.js --dir docs"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
@@ -58,9 +59,13 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "GITHUB_KULLANICI_ADINIZ",
+        "owner": "MehmetKucukOfficial",
         "repo": "fiyat-robotu"
       }
     ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MehmetKucukOfficial/fiyat-robotu.git"
   }
 }
